@@ -1,14 +1,12 @@
 import { createBrowserRouter } from "react-router";
 import { Layout } from "./components/Layout";
 import { Landing } from "./components/pages/Landing";
-import { Explore } from "./components/pages/Explore";
-import { AssetDetail } from "./components/pages/AssetDetail";
-import { BuyFlow } from "./components/pages/BuyFlow";
-import { CreateListing } from "./components/pages/CreateListing";
+import { Markets } from "./components/pages/Markets";
+import { Trading } from "./components/pages/Trading";
 import { Portfolio } from "./components/pages/Portfolio";
+import { RedeemFlow } from "./components/pages/RedeemFlow";
+import { Trust } from "./components/pages/Trust";
 import { Auth } from "./components/pages/Auth";
-import { KYCNotice } from "./components/pages/KYCNotice";
-import { TrustCenter } from "./components/pages/TrustCenter";
 import { NotFound } from "./components/pages/NotFound";
 
 export const router = createBrowserRouter([
@@ -17,14 +15,13 @@ export const router = createBrowserRouter([
     Component: Layout,
     children: [
       { index: true, Component: Landing },
-      { path: "explore", Component: Explore },
-      { path: "asset/:id", Component: AssetDetail },
-      { path: "buy/:id", Component: BuyFlow },
-      { path: "sell", Component: CreateListing },
+      { path: "markets", Component: Markets },
+      { path: "card/:id", Component: Trading },
       { path: "portfolio", Component: Portfolio },
+      { path: "redeem", Component: RedeemFlow },
+      { path: "redeem/:id", Component: RedeemFlow },
+      { path: "trust", Component: Trust },
       { path: "auth", Component: Auth },
-      { path: "kyc", Component: KYCNotice },
-      { path: "trust", Component: TrustCenter },
       { path: "*", Component: NotFound },
     ],
   },

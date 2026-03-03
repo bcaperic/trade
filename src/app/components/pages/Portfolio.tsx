@@ -1,336 +1,297 @@
 import { useNavigate } from "react-router";
-import { useViewMode } from "../ViewModeContext";
-import { WireframeBox, WireframeButton, WireframeTable } from "../WireframeBox";
-import { ASSETS, PORTFOLIO_HOLDINGS, TRANSACTIONS, formatCurrency } from "../mockData";
-import { TrendingUp, TrendingDown, PackageOpen, AlertCircle, BarChart3, Wallet, DollarSign, PieChart, Clock, CheckCircle } from "lucide-react";
+import { CARDS, INITIAL_HOLDINGS, TRADE_HISTORY, formatCurrency } from "../mockData";
+import { TrendingUp, TrendingDown, Wallet, DollarSign, BarChart3, PieChart, Clock, Package, CheckCircle, Star } from "lucide-react";
 import { useState } from "react";
 
 export function Portfolio() {
-  const { isWireframe } = useViewMode();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"positions" | "orders" | "transactions">("positions");
-  const [showEmpty, setShowEmpty] = useState(false);
-  const [showError, setShowError] = useState(false);
+  const [tab, setTab] = useState<"positions" | "orders">("positions");
 
-  const totalEquity = PORTFOLIO_HOLDINGS.reduce((s, h) => s + h.value, 0);
-  const totalCost = PORTFOLIO_HOLDINGS.reduce((s, h) => s + h.avgEntry * h.units, 0);
-  const totalPnl = PORTFOLIO_HOLDINGS.reduce((s, h) => s + h.pnl, 0);
+  const holdings = INITIAL_HOLDINGS;
+  const totalEquity = holdings.reduce((s, h) => s + h.markPrice * h.sharesOwned, 0);
+  const totalCost = holdings.reduce((s, h) => s + h.avgEntry * h.sharesOwned, 0);
+  const totalPnl = totalEquity - totalCost;
   const totalPnlPct = ((totalPnl / totalCost) * 100).toFixed(2);
-  const availableBalance = 12450.00;
-  const marginUsed = totalCost;
-  const dayPnl = 47.30;
+  const availableCash = 8420.00;
 
-  if (isWireframe) {
-    return (
-      <div className="max-w-[1440px] mx-auto px-6 py-5 space-y-3 font-[Inter,sans-serif]">
-        <h2 className="text-[#8e8e93] text-[0.75rem] uppercase tracking-wider">F. Portfolio — Trading Account</h2>
-        <div className="grid grid-cols-5 gap-2">
-          {["Total Equity", "Available Balance", "Margin Used", "Unrealized P&L", "Day P&L"].map((l) => (
-            <WireframeBox key={l} label={l} className="h-14" dashed={false} />
-          ))}
-        </div>
-        <div className="grid grid-cols-5 gap-2">
-          <div className="col-span-3">
-            <div className="flex gap-1 mb-2">{["Positions", "Order History", "Transactions"].map((t) => (<WireframeButton key={t} primary={t === "Positions"}>{t}</WireframeButton>))}</div>
-            <WireframeTable
-              headers={["Asset", "Units", "Avg Entry", "Mark", "Value", "P&L", "%", "Action"]}
-              rows={PORTFOLIO_HOLDINGS.map((h) => {
-                const a = ASSETS.find((x) => x.id === h.assetId)!;
-                return [a.ticker, `${h.units}`, `$${h.avgEntry}`, `$${h.markPrice}`, `$${h.value}`, `+$${h.pnl}`, `+${((h.markPrice-h.avgEntry)/h.avgEntry*100).toFixed(1)}%`, "Trade"];
-              })}
-            />
-          </div>
-          <div className="col-span-2 space-y-2">
-            <WireframeBox label="Allocation Breakdown" className="h-32" />
-            <WireframeBox label="Recent Activity" className="h-20" />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <WireframeBox label="Empty State" className="h-14"><p className="text-[0.55rem] text-[#aeaeb2] mt-1">No positions</p></WireframeBox>
-          <WireframeBox label="Error State" className="h-14"><p className="text-[0.55rem] text-[#aeaeb2] mt-1">Retry</p></WireframeBox>
-        </div>
-      </div>
-    );
-  }
-
-  // Allocation data
-  const allocations = PORTFOLIO_HOLDINGS.map((h) => {
-    const asset = ASSETS.find((a) => a.id === h.assetId)!;
-    return { ticker: asset.ticker, name: asset.name, value: h.value, pct: ((h.value / totalEquity) * 100).toFixed(1) };
-  });
+  const redeemable = holdings.filter((h) => h.sharesOwned >= 100);
+  const inProgress = holdings.filter((h) => h.sharesOwned < 100);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-4 font-[Inter,sans-serif]">
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <h1 className="text-[0.9375rem] text-[#1c1c1e]">Portfolio</h1>
-          <span className="text-[0.5rem] text-[#aeaeb2] bg-[#f2f2f7] px-1.5 py-0.5 rounded font-[JetBrains_Mono,monospace]">Demo Account</span>
-        </div>
-        <div className="flex gap-1">
-          <button onClick={() => setShowEmpty(!showEmpty)} className={`px-1.5 py-0.5 rounded text-[0.5625rem] border cursor-pointer transition-colors ${showEmpty ? "bg-amber-50 border-amber-200 text-amber-700" : "border-[#e8e8ec] text-[#c8c8cc] hover:text-[#8e8e93]"}`}>Empty</button>
-          <button onClick={() => setShowError(!showError)} className={`px-1.5 py-0.5 rounded text-[0.5625rem] border cursor-pointer transition-colors ${showError ? "bg-red-50 border-red-200 text-red-700" : "border-[#e8e8ec] text-[#c8c8cc] hover:text-[#8e8e93]"}`}>Error</button>
-        </div>
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 pb-20 md:pb-4 font-[Inter,sans-serif]">
+      <div className="flex items-center gap-2 mb-3">
+        <h1 className="text-[1rem] sm:text-[0.875rem] text-[#1c1c1e]">Portfolio</h1>
+        <span className="text-[0.5rem] text-[#aeaeb2] bg-[#f2f2f7] px-1.5 py-0.5 rounded font-[JetBrains_Mono,monospace]">Demo</span>
       </div>
 
       {/* Summary Stats */}
-      <div className="bg-white border border-[#e8e8ec] rounded mb-3">
-        <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-[#f2f2f7]">
+      <div className="bg-white border border-[#e8e8ec] rounded mb-3 overflow-hidden">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-[#f2f2f7]">
           {[
-            { label: "Total Equity", value: formatCurrency(totalEquity), icon: Wallet, color: "" },
-            { label: "Available", value: formatCurrency(availableBalance), icon: DollarSign, color: "" },
-            { label: "Margin Used", value: formatCurrency(marginUsed), icon: BarChart3, color: "" },
+            { label: "Total Equity", value: formatCurrency(totalEquity), icon: Wallet },
+            { label: "Available Cash", value: formatCurrency(availableCash), icon: DollarSign },
             { label: "Unrealized P&L", value: `${totalPnl >= 0 ? "+" : ""}${formatCurrency(totalPnl)}`, icon: totalPnl >= 0 ? TrendingUp : TrendingDown, color: totalPnl >= 0 ? "text-[#34c759]" : "text-[#ff3b30]", sub: `${totalPnlPct}%` },
-            { label: "Day P&L", value: `+${formatCurrency(dayPnl)}`, icon: TrendingUp, color: "text-[#34c759]", sub: "+0.15%" },
+            { label: "Cards Held", value: `${holdings.length}`, icon: BarChart3, sub: `${redeemable.length} redeemable` },
           ].map((s, i) => (
-            <div key={i} className="px-3 py-2.5">
+            <div key={i} className="px-3 py-3 sm:py-2.5">
               <div className="flex items-center gap-1 mb-0.5">
                 <s.icon size={10} className={s.color || "text-[#c8c8cc]"} />
-                <p className="text-[0.4375rem] text-[#aeaeb2] uppercase tracking-wider">{s.label}</p>
+                <p className="text-[0.5rem] sm:text-[0.4375rem] text-[#aeaeb2] uppercase tracking-wider">{s.label}</p>
               </div>
-              <p className={`text-[1rem] font-[JetBrains_Mono,monospace] tabular-nums tracking-tight ${s.color || "text-[#1c1c1e]"}`}>{s.value}</p>
-              {s.sub && <p className={`text-[0.5rem] font-[JetBrains_Mono,monospace] tabular-nums ${s.color}`}>{s.sub}</p>}
+              <p className={`text-[1rem] sm:text-[0.9375rem] font-[JetBrains_Mono,monospace] tabular-nums tracking-tight ${s.color || "text-[#1c1c1e]"}`}>{s.value}</p>
+              {s.sub && <p className={`text-[0.5rem] sm:text-[0.4375rem] font-[JetBrains_Mono,monospace] tabular-nums ${s.color || "text-[#aeaeb2]"}`}>{s.sub}</p>}
             </div>
           ))}
         </div>
       </div>
 
+      {/* Redeemable Section */}
+      {redeemable.length > 0 && (
+        <div className="bg-[#34c759]/5 border border-[#34c759]/20 rounded p-3 mb-3">
+          <div className="flex items-center gap-1.5 mb-2">
+            <Star size={12} className="text-[#34c759]" />
+            <span className="text-[0.75rem] sm:text-[0.625rem] text-[#34c759]">Redeemable — 100/100 shares</span>
+          </div>
+          <div className="space-y-2">
+            {redeemable.map((h) => {
+              const card = CARDS.find((c) => c.id === h.cardId)!;
+              const value = h.markPrice * h.sharesOwned;
+              return (
+                <div key={h.cardId} className="flex items-center gap-3 bg-white rounded p-3 sm:p-2.5 border border-[#34c759]/10">
+                  <div className="w-10 h-10 sm:w-8 sm:h-8 rounded bg-[#f2f2f7] overflow-hidden flex-shrink-0"><img src={card.image} alt="" className="w-full h-full object-cover" /></div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[0.75rem] sm:text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                      <span className="text-[0.4375rem] text-[#34c759] bg-[#34c759]/8 px-1 py-px rounded flex items-center gap-0.5"><CheckCircle size={6} /> 100/100</span>
+                    </div>
+                    <span className="text-[0.5625rem] sm:text-[0.5rem] text-[#aeaeb2] truncate block">{card.player} · {card.grade}</span>
+                  </div>
+                  <div className="text-right hidden sm:block">
+                    <p className="text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(value)}</p>
+                  </div>
+                  <button onClick={() => navigate(`/redeem/${card.id}`)} className="bg-[#34c759] hover:bg-[#2db84e] text-white text-[0.6875rem] sm:text-[0.5rem] px-3 py-1.5 sm:py-1 rounded cursor-pointer transition-colors flex items-center gap-1 flex-shrink-0">
+                    <Package size={10} /> <span className="hidden sm:inline">Redeem Physical Card</span><span className="sm:hidden">Redeem</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
-        {/* Main content */}
+        {/* Main */}
         <div className="lg:col-span-3">
-          {/* Tabs */}
           <div className="flex gap-px bg-[#eeeef0] rounded p-px w-fit mb-3">
-            {(["positions", "orders", "transactions"] as const).map((t) => (
-              <button key={t} onClick={() => setTab(t)} className={`px-3 py-1 rounded text-[0.6875rem] cursor-pointer transition-all ${tab === t ? "bg-white text-[#1c1c1e] shadow-sm" : "text-[#8e8e93] hover:text-[#636366]"}`}>
-                {t === "positions" ? `Positions (${PORTFOLIO_HOLDINGS.length})` : t === "orders" ? `Orders (${TRANSACTIONS.length})` : "Transactions"}
+            {(["positions", "orders"] as const).map((t) => (
+              <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 sm:py-1 rounded text-[0.75rem] sm:text-[0.625rem] cursor-pointer transition-all ${tab === t ? "bg-white text-[#1c1c1e] shadow-sm" : "text-[#8e8e93] hover:text-[#636366]"}`}>
+                {t === "positions" ? `Holdings (${holdings.length})` : `Orders (${TRADE_HISTORY.length})`}
               </button>
             ))}
           </div>
 
-          {/* Error */}
-          {showError && (
-            <div className="bg-white border border-[#ffcdd2] rounded p-5 text-center">
-              <AlertCircle size={20} className="text-[#ff3b30] mx-auto mb-1" />
-              <p className="text-[0.75rem] text-[#d32f2f] mb-0.5">Failed to load portfolio data</p>
-              <p className="text-[0.5625rem] text-[#e57373] mb-2">Connection timeout. Check your network.</p>
-              <button onClick={() => setShowError(false)} className="bg-[#ff3b30] hover:bg-[#e5352b] text-white px-3 py-1 rounded text-[0.625rem] cursor-pointer transition-colors">Retry</button>
-            </div>
-          )}
-
-          {/* Empty */}
-          {showEmpty && !showError && (
-            <div className="bg-white border border-dashed border-[#d4d4d8] rounded p-8 text-center">
-              <PackageOpen size={24} className="text-[#d4d4d8] mx-auto mb-2" />
-              <p className="text-[0.75rem] text-[#636366] mb-0.5">No open positions</p>
-              <p className="text-[0.625rem] text-[#aeaeb2] mb-3">Trade on the markets to open your first position.</p>
-              <button onClick={() => navigate("/explore")} className="bg-[#0f172a] hover:bg-[#1e293b] text-white px-3 py-1 rounded text-[0.625rem] cursor-pointer transition-colors">Go to Markets</button>
-            </div>
-          )}
-
-          {/* Positions Table */}
-          {!showEmpty && !showError && tab === "positions" && (
-            <div className="bg-white border border-[#e8e8ec] rounded overflow-hidden">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-[#eeeef0] bg-[#fafbfc]">
-                    {["Asset", "Units", "Avg Entry", "Mark Price", "Value", "P&L", "% Return", "Weight", ""].map((h) => (
-                      <th key={h} className="text-left text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 last:text-right">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {PORTFOLIO_HOLDINGS.map((h) => {
-                    const asset = ASSETS.find((a) => a.id === h.assetId)!;
-                    const pnlPct = ((h.markPrice - h.avgEntry) / h.avgEntry * 100).toFixed(2);
-                    const weight = ((h.value / totalEquity) * 100).toFixed(1);
-                    return (
-                      <tr key={h.assetId} className="border-b border-[#f5f5f7] last:border-b-0 hover:bg-[#fafbfc] transition-colors group">
-                        <td className="px-3 py-2">
-                          <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 rounded bg-[#f2f2f7] overflow-hidden flex-shrink-0">
-                              <img src={asset.image} alt="" className="w-full h-full object-cover" />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-1">
-                                <span className="text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{asset.ticker}</span>
-                                <CheckCircle size={8} className="text-[#34c759]" />
-                              </div>
-                              <span className="text-[0.5rem] text-[#aeaeb2]">{asset.name}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{h.units}</td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(h.avgEntry)}</td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(h.markPrice)}</td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(h.value)}</td>
-                        <td className="px-3 py-2">
-                          <span className={`text-[0.6875rem] font-[JetBrains_Mono,monospace] tabular-nums ${h.pnl >= 0 ? "text-[#34c759]" : "text-[#ff3b30]"}`}>
-                            {h.pnl >= 0 ? "+" : ""}{formatCurrency(h.pnl)}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2">
-                          <span className={`text-[0.5625rem] font-[JetBrains_Mono,monospace] tabular-nums px-1 py-px rounded ${
-                            Number(pnlPct) >= 0 ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff3b30] bg-[#ff3b30]/8"
-                          }`}>
-                            {Number(pnlPct) >= 0 ? "+" : ""}{pnlPct}%
-                          </span>
-                        </td>
-                        <td className="px-3 py-2">
+          {tab === "positions" && (
+            <>
+              {/* Mobile holdings */}
+              <div className="sm:hidden space-y-2">
+                {holdings.map((h) => {
+                  const card = CARDS.find((c) => c.id === h.cardId)!;
+                  const value = h.markPrice * h.sharesOwned;
+                  const pnl = (h.markPrice - h.avgEntry) * h.sharesOwned;
+                  const pnlPct = ((h.markPrice - h.avgEntry) / h.avgEntry * 100).toFixed(2);
+                  const isComplete = h.sharesOwned >= 100;
+                  return (
+                    <div key={h.cardId} className="bg-white border border-[#e8e8ec] rounded p-3">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded bg-[#f2f2f7] overflow-hidden flex-shrink-0"><img src={card.image} alt="" className="w-full h-full object-cover" /></div>
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1">
-                            <div className="w-8 h-1 bg-[#f2f2f7] rounded-full overflow-hidden">
-                              <div className="h-full bg-[#0f172a] rounded-full" style={{ width: `${weight}%` }} />
-                            </div>
-                            <span className="text-[0.5rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{weight}%</span>
+                            <span className="text-[0.75rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                            <span className={`text-[0.375rem] px-0.5 py-px rounded ${card.category === "Sports" ? "bg-blue-50 text-blue-600" : "bg-yellow-50 text-yellow-700"}`}>{card.category}</span>
                           </div>
-                        </td>
-                        <td className="px-3 py-2 text-right">
-                          <button onClick={() => navigate(`/asset/${asset.id}`)} className="text-[0.5625rem] text-white bg-[#0f172a] hover:bg-[#1e293b] px-2 py-0.5 rounded cursor-pointer transition-colors opacity-0 group-hover:opacity-100">
-                            Trade
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {/* Totals row */}
-                  <tr className="bg-[#fafbfc] border-t border-[#eeeef0]">
-                    <td className="px-3 py-1.5 text-[0.5625rem] text-[#8e8e93] uppercase tracking-wider" colSpan={4}>Total</td>
-                    <td className="px-3 py-1.5 text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(totalEquity)}</td>
-                    <td className="px-3 py-1.5">
-                      <span className={`text-[0.625rem] font-[JetBrains_Mono,monospace] tabular-nums ${totalPnl >= 0 ? "text-[#34c759]" : "text-[#ff3b30]"}`}>
-                        {totalPnl >= 0 ? "+" : ""}{formatCurrency(totalPnl)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-1.5">
-                      <span className={`text-[0.5625rem] font-[JetBrains_Mono,monospace] tabular-nums px-1 py-px rounded ${Number(totalPnlPct) >= 0 ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff3b30] bg-[#ff3b30]/8"}`}>
-                        {Number(totalPnlPct) >= 0 ? "+" : ""}{totalPnlPct}%
-                      </span>
-                    </td>
-                    <td colSpan={2}></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                          <span className="text-[0.5625rem] text-[#aeaeb2]">{card.player} · {card.grade}</span>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[0.8125rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(value)}</p>
+                          <p className={`text-[0.5625rem] font-[JetBrains_Mono,monospace] tabular-nums ${pnl >= 0 ? "text-[#34c759]" : "text-[#ff3b30]"}`}>
+                            {pnl >= 0 ? "+" : ""}{formatCurrency(pnl)} ({Number(pnlPct) >= 0 ? "+" : ""}{pnlPct}%)
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="flex-1 h-2 bg-[#eeeef0] rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full ${isComplete ? "bg-[#34c759]" : "bg-[#0f172a]"}`} style={{ width: `${h.sharesOwned}%` }} />
+                        </div>
+                        <span className={`text-[0.5625rem] font-[JetBrains_Mono,monospace] tabular-nums ${isComplete ? "text-[#34c759]" : "text-[#8e8e93]"}`}>{h.sharesOwned}/100</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[0.5rem] text-[#aeaeb2] mb-2">
+                        <span>Avg entry: {formatCurrency(h.avgEntry)}</span>
+                        <span>Mark: {formatCurrency(h.markPrice)}</span>
+                      </div>
+                      <div className="flex gap-1.5">
+                        {!isComplete && <button onClick={() => navigate(`/card/${card.id}`)} className="flex-1 text-[0.6875rem] text-[#636366] bg-[#f2f2f7] hover:bg-[#eeeef0] py-1.5 rounded cursor-pointer transition-colors text-center">Buy More</button>}
+                        <button onClick={() => navigate(`/card/${card.id}`)} className={`${isComplete ? "flex-1" : "flex-1"} text-[0.6875rem] text-white bg-[#0f172a] hover:bg-[#1e293b] py-1.5 rounded cursor-pointer transition-colors text-center`}>Trade</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden sm:block bg-white border border-[#e8e8ec] rounded overflow-hidden">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-[#eeeef0] bg-[#fafbfc]">
+                      {["Card", "Shares", "Completion", "Avg Entry", "Mark Price", "Value", "P&L", ""].map((h) => (
+                        <th key={h} className="text-left text-[0.5rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 last:text-right">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {holdings.map((h) => {
+                      const card = CARDS.find((c) => c.id === h.cardId)!;
+                      const value = h.markPrice * h.sharesOwned;
+                      const pnl = (h.markPrice - h.avgEntry) * h.sharesOwned;
+                      const pnlPct = ((h.markPrice - h.avgEntry) / h.avgEntry * 100).toFixed(2);
+                      const isComplete = h.sharesOwned >= 100;
+                      return (
+                        <tr key={h.cardId} className="border-b border-[#f5f5f7] last:border-b-0 hover:bg-[#fafbfc] transition-colors group">
+                          <td className="px-3 py-2">
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded bg-[#f2f2f7] overflow-hidden flex-shrink-0"><img src={card.image} alt="" className="w-full h-full object-cover" /></div>
+                              <div>
+                                <div className="flex items-center gap-1">
+                                  <span className="text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                                  <span className={`text-[0.375rem] px-0.5 py-px rounded ${card.category === "Sports" ? "bg-blue-50 text-blue-600" : "bg-yellow-50 text-yellow-700"}`}>{card.category}</span>
+                                </div>
+                                <span className="text-[0.4375rem] text-[#aeaeb2]">{card.player} · {card.grade}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2 text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{h.sharesOwned}/100</td>
+                          <td className="px-3 py-2">
+                            <div className="flex items-center gap-1.5">
+                              <div className="w-14 h-1.5 bg-[#eeeef0] rounded-full overflow-hidden">
+                                <div className={`h-full rounded-full ${isComplete ? "bg-[#34c759]" : "bg-[#0f172a]"}`} style={{ width: `${h.sharesOwned}%` }} />
+                              </div>
+                              <span className={`text-[0.4375rem] font-[JetBrains_Mono,monospace] tabular-nums ${isComplete ? "text-[#34c759]" : "text-[#8e8e93]"}`}>{h.sharesOwned}%</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2 text-[0.625rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(h.avgEntry)}</td>
+                          <td className="px-3 py-2 text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(h.markPrice)}</td>
+                          <td className="px-3 py-2 text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(value)}</td>
+                          <td className="px-3 py-2">
+                            <span className={`text-[0.5625rem] font-[JetBrains_Mono,monospace] tabular-nums ${pnl >= 0 ? "text-[#34c759]" : "text-[#ff3b30]"}`}>
+                              {pnl >= 0 ? "+" : ""}{formatCurrency(pnl)}
+                            </span>
+                            <span className={`text-[0.4375rem] ml-0.5 ${pnl >= 0 ? "text-[#34c759]" : "text-[#ff3b30]"}`}>({Number(pnlPct) >= 0 ? "+" : ""}{pnlPct}%)</span>
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              {!isComplete && <button onClick={() => navigate(`/card/${card.id}`)} className="text-[0.4375rem] text-[#636366] bg-[#f2f2f7] hover:bg-[#eeeef0] px-2 py-0.5 rounded cursor-pointer transition-colors">Buy Remaining</button>}
+                              <button onClick={() => navigate(`/card/${card.id}`)} className="text-[0.4375rem] text-white bg-[#0f172a] hover:bg-[#1e293b] px-2 py-0.5 rounded cursor-pointer transition-colors">Trade</button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
-          {/* Order History */}
-          {!showEmpty && !showError && tab === "orders" && (
-            <div className="bg-white border border-[#e8e8ec] rounded overflow-hidden">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-[#eeeef0] bg-[#fafbfc]">
-                    {["Date", "Time", "Asset", "Side", "Units", "Price", "Total", "Status"].map((h) => (
-                      <th key={h} className="text-left text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {TRANSACTIONS.map((tx) => {
-                    const asset = ASSETS.find((a) => a.id === tx.assetId)!;
-                    return (
-                      <tr key={tx.id} className="border-b border-[#f5f5f7] last:border-b-0 hover:bg-[#fafbfc] transition-colors">
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{tx.date}</td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#c8c8cc] font-[JetBrains_Mono,monospace] tabular-nums">{tx.time}</td>
-                        <td className="px-3 py-2">
-                          <span className="text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{asset.ticker}</span>
-                          <span className="text-[0.5rem] text-[#aeaeb2] ml-1">{asset.name}</span>
-                        </td>
-                        <td className="px-3 py-2">
-                          <span className={`text-[0.5625rem] px-1 py-px rounded ${tx.type === "buy" ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff3b30] bg-[#ff3b30]/8"}`}>
-                            {tx.type.toUpperCase()}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{tx.units}</td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.price)}</td>
-                        <td className="px-3 py-2 text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.total)}</td>
-                        <td className="px-3 py-2">
-                          <span className={`text-[0.5625rem] px-1 py-px rounded inline-flex items-center gap-0.5 ${
-                            tx.status === "filled" ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff9500] bg-[#ff9500]/8"
-                          }`}>
-                            {tx.status === "pending" && <Clock size={7} />}
-                            {tx.status.toUpperCase()}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {tab === "orders" && (
+            <>
+              {/* Mobile order history */}
+              <div className="sm:hidden space-y-1.5">
+                {TRADE_HISTORY.map((tx) => {
+                  const card = CARDS.find((c) => c.id === tx.cardId)!;
+                  return (
+                    <div key={tx.id} className="bg-white border border-[#e8e8ec] rounded p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-[0.5rem] px-1 py-px rounded ${tx.side === "buy" ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff3b30] bg-[#ff3b30]/8"}`}>{tx.side.toUpperCase()}</span>
+                          <span className="text-[0.75rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                        </div>
+                        <span className="text-[0.5rem] text-[#34c759] bg-[#34c759]/8 px-1 py-px rounded">{tx.status.toUpperCase()}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[0.625rem]">
+                        <span className="text-[#aeaeb2]">{tx.shares} shares @ {formatCurrency(tx.price)}</span>
+                        <span className="text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.total)}</span>
+                      </div>
+                      <p className="text-[0.5rem] text-[#c8c8cc] mt-0.5 font-[JetBrains_Mono,monospace]">{tx.date} · {tx.time}</p>
+                    </div>
+                  );
+                })}
+              </div>
 
-          {/* Transactions */}
-          {!showEmpty && !showError && tab === "transactions" && (
-            <div className="bg-white border border-dashed border-[#d4d4d8] rounded p-6 text-center">
-              <DollarSign size={20} className="text-[#d4d4d8] mx-auto mb-1.5" />
-              <p className="text-[0.75rem] text-[#8e8e93] mb-0.5">Deposit & Withdraw</p>
-              <p className="text-[0.5625rem] text-[#c8c8cc]">Fiat deposits and withdrawals will appear here. Not available in demo.</p>
-            </div>
+              {/* Desktop order table */}
+              <div className="hidden sm:block bg-white border border-[#e8e8ec] rounded overflow-hidden">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-[#eeeef0] bg-[#fafbfc]">
+                      {["Date", "Time", "Card", "Side", "Shares", "Price", "Fee", "Total", "Status"].map((h) => (
+                        <th key={h} className="text-left text-[0.5rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TRADE_HISTORY.map((tx) => {
+                      const card = CARDS.find((c) => c.id === tx.cardId)!;
+                      return (
+                        <tr key={tx.id} className="border-b border-[#f5f5f7] last:border-b-0 hover:bg-[#fafbfc] transition-colors">
+                          <td className="px-3 py-2 text-[0.5625rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{tx.date}</td>
+                          <td className="px-3 py-2 text-[0.5625rem] text-[#c8c8cc] font-[JetBrains_Mono,monospace] tabular-nums">{tx.time}</td>
+                          <td className="px-3 py-2">
+                            <span className="text-[0.5625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                            <span className="text-[0.4375rem] text-[#aeaeb2] ml-1">{card.player}</span>
+                          </td>
+                          <td className="px-3 py-2"><span className={`text-[0.4375rem] px-1 py-px rounded ${tx.side === "buy" ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff3b30] bg-[#ff3b30]/8"}`}>{tx.side.toUpperCase()}</span></td>
+                          <td className="px-3 py-2 text-[0.5625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{tx.shares}</td>
+                          <td className="px-3 py-2 text-[0.5625rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.price)}</td>
+                          <td className="px-3 py-2 text-[0.5625rem] text-[#c8c8cc] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.fee)}</td>
+                          <td className="px-3 py-2 text-[0.5625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.total)}</td>
+                          <td className="px-3 py-2"><span className={`text-[0.4375rem] px-1 py-px rounded inline-flex items-center gap-0.5 ${tx.status === "filled" ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff9500] bg-[#ff9500]/8"}`}>{tx.status === "pending" && <Clock size={6} />} {tx.status.toUpperCase()}</span></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
-        {/* Right sidebar — Allocation + Activity */}
+        {/* Right Sidebar */}
         <div className="lg:col-span-1 space-y-3">
-          {/* Allocation Panel */}
           <div className="bg-white border border-[#e8e8ec] rounded p-3">
-            <div className="flex items-center gap-1 mb-2">
-              <PieChart size={10} className="text-[#aeaeb2]" />
-              <span className="text-[0.625rem] text-[#1c1c1e]">Allocation</span>
-            </div>
-            <div className="space-y-1.5">
-              {allocations.map((a) => (
-                <div key={a.ticker} className="flex items-center gap-2">
-                  <div className="w-full flex-1">
-                    <div className="flex justify-between text-[0.5625rem] mb-0.5">
-                      <span className="text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{a.ticker}</span>
-                      <span className="text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{a.pct}%</span>
-                    </div>
-                    <div className="w-full h-1 bg-[#f2f2f7] rounded-full overflow-hidden">
-                      <div className="h-full bg-[#0f172a] rounded-full" style={{ width: `${a.pct}%` }} />
-                    </div>
-                    <p className="text-[0.4375rem] text-[#c8c8cc] mt-0.5 font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(a.value)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-white border border-[#e8e8ec] rounded p-3">
-            <div className="flex items-center gap-1 mb-2">
-              <Clock size={10} className="text-[#aeaeb2]" />
-              <span className="text-[0.625rem] text-[#1c1c1e]">Recent Activity</span>
-            </div>
-            <div className="space-y-1.5">
-              {TRANSACTIONS.slice(0, 4).map((tx) => {
-                const asset = ASSETS.find((a) => a.id === tx.assetId)!;
+            <div className="flex items-center gap-1 mb-2"><PieChart size={10} className="text-[#aeaeb2]" /><span className="text-[0.6875rem] sm:text-[0.5625rem] text-[#1c1c1e]">Allocation</span></div>
+            <div className="space-y-2 sm:space-y-1.5">
+              {holdings.map((h) => {
+                const card = CARDS.find((c) => c.id === h.cardId)!;
+                const value = h.markPrice * h.sharesOwned;
+                const pct = ((value / totalEquity) * 100).toFixed(1);
                 return (
-                  <div key={tx.id} className="flex items-center justify-between py-1 border-b border-[#f5f5f7] last:border-b-0">
-                    <div>
-                      <div className="flex items-center gap-1">
-                        <span className={`text-[0.4375rem] px-0.5 rounded ${tx.type === "buy" ? "text-[#34c759] bg-[#34c759]/8" : "text-[#ff3b30] bg-[#ff3b30]/8"}`}>{tx.type.toUpperCase()}</span>
-                        <span className="text-[0.5625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{asset.ticker}</span>
-                      </div>
-                      <span className="text-[0.4375rem] text-[#c8c8cc]">{tx.date} {tx.time}</span>
+                  <div key={h.cardId}>
+                    <div className="flex justify-between text-[0.625rem] sm:text-[0.5rem] mb-0.5">
+                      <span className="text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                      <span className="text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums">{pct}%</span>
                     </div>
-                    <div className="text-right">
-                      <p className="text-[0.5625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(tx.total)}</p>
-                      <span className={`text-[0.4375rem] ${tx.status === "filled" ? "text-[#34c759]" : "text-[#ff9500]"}`}>{tx.status}</span>
+                    <div className="w-full h-1.5 sm:h-1 bg-[#f2f2f7] rounded-full overflow-hidden">
+                      <div className="h-full bg-[#0f172a] rounded-full" style={{ width: `${pct}%` }} />
                     </div>
+                    <p className="text-[0.5rem] sm:text-[0.375rem] text-[#c8c8cc] mt-0.5 font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(value)} · {h.sharesOwned}/100</p>
                   </div>
                 );
               })}
             </div>
           </div>
-
-          {/* Quick Actions */}
           <div className="bg-white border border-[#e8e8ec] rounded p-3">
-            <span className="text-[0.625rem] text-[#1c1c1e] block mb-2">Quick Actions</span>
+            <span className="text-[0.6875rem] sm:text-[0.5625rem] text-[#1c1c1e] block mb-2">Quick Actions</span>
             <div className="space-y-1">
-              <button onClick={() => navigate("/explore")} className="w-full text-left px-2 py-1.5 rounded text-[0.5625rem] text-[#636366] hover:bg-[#f2f2f7] hover:text-[#1c1c1e] cursor-pointer transition-colors flex items-center gap-1.5">
-                <BarChart3 size={10} /> Browse Markets
-              </button>
-              <button onClick={() => navigate("/sell")} className="w-full text-left px-2 py-1.5 rounded text-[0.5625rem] text-[#636366] hover:bg-[#f2f2f7] hover:text-[#1c1c1e] cursor-pointer transition-colors flex items-center gap-1.5">
-                <TrendingUp size={10} /> List an Asset
-              </button>
+              <button onClick={() => navigate("/markets")} className="w-full text-left px-2 py-2 sm:py-1.5 rounded text-[0.6875rem] sm:text-[0.5rem] text-[#636366] hover:bg-[#f2f2f7] hover:text-[#1c1c1e] cursor-pointer transition-colors flex items-center gap-1.5"><BarChart3 size={12} /> Browse Markets</button>
+              <button onClick={() => navigate("/redeem")} className="w-full text-left px-2 py-2 sm:py-1.5 rounded text-[0.6875rem] sm:text-[0.5rem] text-[#636366] hover:bg-[#f2f2f7] hover:text-[#1c1c1e] cursor-pointer transition-colors flex items-center gap-1.5"><Package size={12} /> My Redemptions</button>
             </div>
           </div>
         </div>

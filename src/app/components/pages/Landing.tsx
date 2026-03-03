@@ -1,99 +1,86 @@
 import { useNavigate } from "react-router";
-import { useViewMode } from "../ViewModeContext";
-import { WireframeBox, WireframeButton, WireframeTable } from "../WireframeBox";
-import { ArrowRight, Shield, DollarSign, CheckCircle, Activity, TrendingUp, TrendingDown, BarChart3, Users, Zap } from "lucide-react";
-import { ASSETS, MARKET_STATS, formatCurrency, formatCompact } from "../mockData";
+import { CARDS, MARKET_STATS, formatCurrency, formatCompact } from "../mockData";
+import { ArrowRight, Shield, Layers, Package, DollarSign, TrendingUp, TrendingDown, BarChart3, Users, CheckCircle, Zap } from "lucide-react";
 
 function MiniSparkline({ data, positive }: { data: number[]; positive: boolean }) {
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
-  const w = 48;
-  const h = 16;
+  const min = Math.min(...data); const max = Math.max(...data); const range = max - min || 1;
+  const w = 52; const h = 18;
   const points = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / range) * h}`).join(" ");
-  return (
-    <svg width={w} height={h} className="flex-shrink-0">
-      <polyline fill="none" stroke={positive ? "#34c759" : "#ff3b30"} strokeWidth="1.2" points={points} />
-    </svg>
-  );
+  return <svg width={w} height={h} className="flex-shrink-0"><polyline fill="none" stroke={positive ? "#34c759" : "#ff3b30"} strokeWidth="1.2" points={points} /></svg>;
 }
 
 export function Landing() {
-  const { isWireframe } = useViewMode();
   const navigate = useNavigate();
 
-  if (isWireframe) {
-    return (
-      <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-4 font-[Inter,sans-serif]">
-        <h2 className="text-[#8e8e93] text-[0.75rem] uppercase tracking-wider">A. Landing</h2>
-        <WireframeBox label="Headline + Subtext (compact)" className="h-28">
-          <div className="flex gap-2 mt-2">
-            <WireframeButton primary onClick={() => navigate("/explore")}>Explore Markets →</WireframeButton>
-            <WireframeButton onClick={() => navigate("/auth")}>Create Account</WireframeButton>
-          </div>
-        </WireframeBox>
-        <div className="grid grid-cols-4 gap-2">
-          {["24h Volume", "Markets", "Active Orders", "Top Gainer"].map((l) => (
-            <WireframeBox key={l} label={l} className="h-12" dashed={false} />
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {["Verified Sellers", "Transparent Fees", "Escrow Settlement"].map((l) => (
-            <WireframeBox key={l} label={l} className="h-10" dashed={false} />
-          ))}
-        </div>
-        <WireframeTable
-          headers={["Asset", "Ticker", "Price", "24h Chg", "Bid", "Ask", "Volume", "Action"]}
-          rows={ASSETS.slice(0, 5).map((a) => [a.name.slice(0, 18), a.ticker, `$${a.price}`, `${a.change24h}%`, `$${a.bid}`, `$${a.ask}`, formatCompact(a.volume24h), "Trade"])}
-        />
-        <WireframeBox label="CTA — Get Started / View Markets" className="h-14" />
-      </div>
-    );
-  }
+  // Sort by volume for "trending"
+  const trending = [...CARDS].sort((a, b) => b.volume24h - a.volume24h);
+  // Hot 4 for hero feature
+  const featured = trending.slice(0, 4);
 
   return (
-    <div className="font-[Inter,sans-serif]">
-      {/* Hero — compact */}
+    <div className="font-[Inter,sans-serif] pb-16 md:pb-0">
+      {/* Hero */}
       <section className="bg-white border-b border-[#e8e8ec]">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-10 lg:py-12">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1 bg-[#f2f2f7] rounded px-2 py-0.5 text-[0.6875rem] text-[#636366] mb-3">
-              <Activity size={10} />
-              Fractional Asset Exchange
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-8 sm:py-10 lg:py-14">
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+            <div className="max-w-lg flex-shrink-0">
+              <div className="inline-flex items-center gap-1 bg-[#f2f2f7] rounded px-2 py-0.5 text-[0.6875rem] sm:text-[0.625rem] text-[#636366] mb-3">
+                <Layers size={10} /> Fractional Ownership Exchange
+              </div>
+              <h1 className="text-[1.5rem] sm:text-[1.75rem] lg:text-[2.25rem] text-[#1c1c1e] tracking-tight leading-[1.15]">
+                Own Fractions.<br />Redeem the Real Thing.
+              </h1>
+              <p className="text-[#8e8e93] text-[0.8125rem] sm:text-[0.875rem] mt-2.5 sm:mt-2 max-w-md leading-relaxed">
+                Buy and sell fractional shares of authenticated collectibles. Own 100% to redeem the physical item from our vault. Instant trades, no counterparty needed.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2 mt-5">
+                <button onClick={() => navigate("/markets")} className="bg-[#0f172a] text-white px-5 py-3 sm:py-2 rounded text-[0.8125rem] sm:text-[0.75rem] flex items-center justify-center gap-1.5 hover:bg-[#1e293b] active:bg-[#0c1220] transition-colors cursor-pointer shadow-sm">
+                  Explore Markets <ArrowRight size={14} />
+                </button>
+                <button onClick={() => navigate("/trust")} className="border border-[#d4d4d8] text-[#3a3a3c] px-5 py-3 sm:py-2 rounded text-[0.8125rem] sm:text-[0.75rem] hover:bg-[#f2f2f7] active:bg-[#e8e8ec] transition-colors cursor-pointer">
+                  How Redemption Works
+                </button>
+              </div>
             </div>
-            <h1 className="text-[1.75rem] lg:text-[2.125rem] text-[#1c1c1e] tracking-tight leading-[1.15]">
-              Trade fractional shares<br />of real-world assets.
-            </h1>
-            <p className="text-[#8e8e93] text-[0.875rem] mt-2 max-w-md leading-relaxed">
-              Buy and sell fractions of gold, watches, art, real estate, and more. Start from $10. Fiat settlement enabled.
-            </p>
-            <div className="flex gap-2 mt-5">
-              <button onClick={() => navigate("/explore")} className="bg-[#0f172a] text-white px-4 py-2 rounded text-[0.75rem] flex items-center gap-1.5 hover:bg-[#1e293b] active:bg-[#0c1220] transition-colors cursor-pointer shadow-sm">
-                Explore Markets <ArrowRight size={12} />
-              </button>
-              <button onClick={() => navigate("/auth")} className="border border-[#d4d4d8] text-[#3a3a3c] px-4 py-2 rounded text-[0.75rem] hover:bg-[#f2f2f7] hover:border-[#c8c8cc] active:bg-[#e8e8ec] transition-colors cursor-pointer">
-                Create Account
-              </button>
+
+            {/* Featured cards grid in hero — desktop */}
+            <div className="hidden lg:grid grid-cols-2 gap-3 flex-1 max-w-lg">
+              {featured.map((card) => (
+                <button key={card.id} onClick={() => navigate(`/card/${card.id}`)} className="bg-[#f9f9fb] border border-[#e8e8ec] rounded overflow-hidden text-left cursor-pointer hover:border-[#d4d4d8] hover:shadow-sm transition-all group">
+                  <div className="relative aspect-[4/3] bg-[#f2f2f7] overflow-hidden">
+                    <img src={card.image} alt={card.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div className="absolute top-1.5 left-1.5 bg-black/70 backdrop-blur-sm text-white px-1.5 py-0.5 rounded text-[0.5625rem] font-[JetBrains_Mono,monospace]">{card.grade}</div>
+                    <div className="absolute bottom-1.5 right-1.5 bg-black/70 backdrop-blur-sm text-white px-1.5 py-0.5 rounded text-[0.6875rem] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(card.price)}</div>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="flex items-center gap-1 mb-0.5">
+                      <span className="text-[0.625rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                      {card.verified && <CheckCircle size={8} className="text-[#34c759]" />}
+                    </div>
+                    <p className="text-[0.5rem] text-[#8e8e93] truncate">{card.player} · {card.set}</p>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Market Overview Stats */}
+      {/* Market Stats */}
       <section className="bg-white border-b border-[#e8e8ec]">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-[#f2f2f7]">
             {[
               { label: "24h Volume", value: formatCompact(MARKET_STATS.totalVolume24h), icon: BarChart3 },
-              { label: "Active Markets", value: `${MARKET_STATS.totalMarkets} assets`, icon: Activity },
-              { label: "Open Orders", value: formatNumber(MARKET_STATS.activeOrders), icon: Zap },
-              { label: "Top Gainer", value: `${MARKET_STATS.topGainer} +${MARKET_STATS.topGainerPct}%`, icon: TrendingUp, highlight: true },
-            ].map((stat, i) => (
-              <div key={i} className="px-4 py-3 flex items-center gap-2.5">
-                <stat.icon size={14} className={stat.highlight ? "text-[#34c759]" : "text-[#c8c8cc]"} />
+              { label: "Vaulted Items", value: `${MARKET_STATS.totalCards} listed`, icon: Package },
+              { label: "Active Traders", value: MARKET_STATS.activeTraders.toLocaleString(), icon: Users },
+              { label: "Top Mover", value: `${MARKET_STATS.topGainer} +${MARKET_STATS.topGainerPct}%`, icon: TrendingUp, color: "text-[#34c759]" },
+            ].map((s, i) => (
+              <div key={i} className="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2.5">
+                <s.icon size={14} className={s.color || "text-[#c8c8cc]"} />
                 <div>
-                  <p className="text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider">{stat.label}</p>
-                  <p className={`text-[0.8125rem] font-[JetBrains_Mono,monospace] tabular-nums ${stat.highlight ? "text-[#34c759]" : "text-[#1c1c1e]"}`}>{stat.value}</p>
+                  <p className="text-[0.5rem] text-[#aeaeb2] uppercase tracking-wider">{s.label}</p>
+                  <p className={`text-[0.75rem] sm:text-[0.8125rem] font-[JetBrains_Mono,monospace] tabular-nums ${s.color || "text-[#1c1c1e]"}`}>{s.value}</p>
                 </div>
               </div>
             ))}
@@ -104,129 +91,177 @@ export function Landing() {
       {/* Trust Strip */}
       <section className="bg-[#fafbfc] border-b border-[#e8e8ec]">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-2.5">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto">
             {[
-              { icon: CheckCircle, text: "KYC-verified sellers", color: "text-[#34c759]" },
-              { icon: DollarSign, text: "1.5% platform + 0.5% escrow", color: "text-[#aeaeb2]" },
-              { icon: Shield, text: "Escrow-protected settlement", color: "text-[#aeaeb2]" },
-              { icon: Users, text: `${MARKET_STATS.totalVerified}/${MARKET_STATS.totalMarkets} verified`, color: "text-[#aeaeb2]" },
+              { icon: Shield, text: "Certified vault custody", color: "text-[#34c759]" },
+              { icon: DollarSign, text: "0.5% trading fee", color: "text-[#aeaeb2]" },
+              { icon: Package, text: "Redeem at 100/100 shares", color: "text-[#aeaeb2]" },
+              { icon: Zap, text: "Instant AMM liquidity", color: "text-[#aeaeb2]" },
             ].map((item, i) => (
-              <div key={i} className="flex items-center gap-1 text-[0.6875rem] text-[#8e8e93]">
-                <item.icon size={11} className={item.color} />
-                {item.text}
+              <div key={i} className="flex items-center gap-1 text-[0.625rem] text-[#8e8e93] flex-shrink-0">
+                <item.icon size={11} className={item.color} /> {item.text}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Markets Table */}
-      <section className="max-w-[1440px] mx-auto px-4 lg:px-6 py-5">
-        <div className="flex items-center justify-between mb-3">
+      {/* Trending Items — Big Visual Grid */}
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-5">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <h2 className="text-[0.875rem] text-[#1c1c1e]">Top Markets</h2>
-            <span className="text-[0.5625rem] text-[#aeaeb2] bg-[#f2f2f7] px-1.5 py-0.5 rounded">{ASSETS.length} assets</span>
+            <h2 className="text-[0.9375rem] sm:text-[1rem] text-[#1c1c1e]">Trending</h2>
+            <span className="text-[0.5rem] text-[#aeaeb2] bg-[#f2f2f7] px-1.5 py-0.5 rounded">{CARDS.length} listed</span>
           </div>
-          <button onClick={() => navigate("/explore")} className="text-[0.6875rem] text-[#636366] hover:text-[#1c1c1e] flex items-center gap-1 cursor-pointer transition-colors">
-            View all markets <ArrowRight size={10} />
+          <button onClick={() => navigate("/markets")} className="text-[0.6875rem] sm:text-[0.625rem] text-[#636366] hover:text-[#1c1c1e] flex items-center gap-1 cursor-pointer transition-colors">
+            All markets <ArrowRight size={10} />
           </button>
         </div>
-        <div className="bg-white border border-[#e8e8ec] rounded overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-[#eeeef0] bg-[#fafbfc]">
-                <th className="text-left text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 w-8">#</th>
-                <th className="text-left text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">Asset</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">Last Price</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">24h Change</th>
-                <th className="text-center text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 hidden lg:table-cell">7d</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">Bid</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5">Ask</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 hidden md:table-cell">24h Volume</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 hidden lg:table-cell">Available</th>
-                <th className="text-right text-[0.5625rem] text-[#aeaeb2] uppercase tracking-wider px-3 py-1.5 w-16"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {ASSETS.map((asset, idx) => {
-                const availPct = Math.round((asset.availableUnits / asset.totalUnits) * 100);
-                return (
-                  <tr key={asset.id} className="border-b border-[#f5f5f7] last:border-b-0 hover:bg-[#fafbfc] transition-colors cursor-pointer group" onClick={() => navigate(`/asset/${asset.id}`)}>
-                    <td className="px-3 py-2 text-[0.6875rem] text-[#c8c8cc] font-[JetBrains_Mono,monospace] tabular-nums">{idx + 1}</td>
-                    <td className="px-3 py-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded bg-[#f2f2f7] flex-shrink-0 overflow-hidden">
-                          <img src={asset.image} alt="" className="w-full h-full object-cover" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{asset.ticker}</span>
-                            {asset.sellerVerified && <CheckCircle size={9} className="text-[#34c759] flex-shrink-0" />}
-                          </div>
-                          <span className="text-[0.5625rem] text-[#aeaeb2] truncate block max-w-[180px]">{asset.name}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 text-right text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(asset.price)}</td>
-                    <td className="px-3 py-2 text-right">
-                      <span className={`text-[0.6875rem] font-[JetBrains_Mono,monospace] tabular-nums inline-flex items-center gap-0.5 ${
-                        asset.change24h > 0 ? "text-[#34c759]" : asset.change24h < 0 ? "text-[#ff3b30]" : "text-[#aeaeb2]"
-                      }`}>
-                        {asset.change24h > 0 ? <TrendingUp size={9} /> : asset.change24h < 0 ? <TrendingDown size={9} /> : null}
-                        {asset.change24h > 0 ? "+" : ""}{asset.change24h.toFixed(2)}%
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-center hidden lg:table-cell">
-                      <MiniSparkline data={asset.sparkline} positive={asset.change24h >= 0} />
-                    </td>
-                    <td className="px-3 py-2 text-right text-[0.6875rem] text-[#34c759] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(asset.bid)}</td>
-                    <td className="px-3 py-2 text-right text-[0.6875rem] text-[#ff3b30] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(asset.ask)}</td>
-                    <td className="px-3 py-2 text-right text-[0.6875rem] text-[#636366] font-[JetBrains_Mono,monospace] tabular-nums hidden md:table-cell">{formatCompact(asset.volume24h)}</td>
-                    <td className="px-3 py-2 text-right hidden lg:table-cell">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <div className="w-10 h-1 bg-[#f2f2f7] rounded-full overflow-hidden">
-                          <div className="h-full bg-[#34c759] rounded-full" style={{ width: `${availPct}%` }} />
-                        </div>
-                        <span className="text-[0.5625rem] text-[#8e8e93] font-[JetBrains_Mono,monospace] tabular-nums w-7 text-right">{availPct}%</span>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      <button
-                        onClick={(e) => { e.stopPropagation(); navigate(`/asset/${asset.id}`); }}
-                        className="text-[0.625rem] text-white bg-[#0f172a] hover:bg-[#1e293b] active:bg-[#0c1220] px-2.5 py-1 rounded cursor-pointer transition-colors opacity-0 group-hover:opacity-100"
-                      >
-                        Trade
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+
+        {/* Mobile: Rich card list */}
+        <div className="sm:hidden space-y-3">
+          {trending.slice(0, 8).map((card) => (
+            <button key={card.id} onClick={() => navigate(`/card/${card.id}`)} className="w-full bg-white border border-[#e8e8ec] rounded overflow-hidden text-left cursor-pointer active:bg-[#fafbfc] transition-colors">
+              {/* Card image with overlays */}
+              <div className="relative">
+                <div className="aspect-[16/10] bg-[#f2f2f7] overflow-hidden">
+                  <img src={card.image} alt={card.name} className="w-full h-full object-cover" />
+                </div>
+                <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[0.6875rem] font-[JetBrains_Mono,monospace]">
+                  {card.grade}
+                </div>
+                <div className={`absolute top-2 right-2 px-2 py-0.5 rounded text-[0.5625rem] backdrop-blur-sm ${card.category === "Sports" ? "bg-blue-500/80 text-white" : "bg-yellow-500/80 text-white"}`}>
+                  {card.category}{card.sport ? ` · ${card.sport}` : ""}
+                </div>
+                {card.verified && (
+                  <div className="absolute bottom-2 left-2 bg-[#34c759]/90 backdrop-blur-sm text-white px-1.5 py-0.5 rounded text-[0.5rem] flex items-center gap-0.5">
+                    <CheckCircle size={8} /> Vault Verified
+                  </div>
+                )}
+                <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-sm text-white px-2 py-1 rounded">
+                  <span className="text-[0.9375rem] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(card.price)}</span>
+                  <span className="text-[0.5rem] text-white/60 ml-1">/share</span>
+                </div>
+              </div>
+              {/* Card details */}
+              <div className="p-3">
+                <div className="flex items-start justify-between gap-2 mb-1.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="text-[0.8125rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                      <span className="text-[0.5rem] text-[#aeaeb2] bg-[#f2f2f7] px-1 py-px rounded font-[JetBrains_Mono,monospace]">{card.year}</span>
+                    </div>
+                    <p className="text-[0.75rem] text-[#3a3a3c] leading-snug">{card.name}</p>
+                    <p className="text-[0.625rem] text-[#aeaeb2] mt-0.5">{card.player} · {card.grader} Cert #{card.certNumber.split("-")[1]}</p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className={`text-[0.8125rem] font-[JetBrains_Mono,monospace] tabular-nums ${card.change24h > 0 ? "text-[#34c759]" : card.change24h < 0 ? "text-[#ff3b30]" : "text-[#aeaeb2]"}`}>
+                      {card.change24h > 0 ? "+" : ""}{card.change24h.toFixed(2)}%
+                    </p>
+                    <p className="text-[0.5rem] text-[#c8c8cc]">24h</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 pt-2 border-t border-[#f2f2f7]">
+                  <div>
+                    <span className="text-[0.4375rem] text-[#aeaeb2] uppercase block">Total Value</span>
+                    <span className="text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(card.price * 100)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[0.4375rem] text-[#aeaeb2] uppercase block">24h Vol</span>
+                    <span className="text-[0.6875rem] text-[#636366] font-[JetBrains_Mono,monospace] tabular-nums">{formatCompact(card.volume24h)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[0.4375rem] text-[#aeaeb2] uppercase block">Available</span>
+                    <span className="text-[0.6875rem] text-[#636366] font-[JetBrains_Mono,monospace] tabular-nums">{card.availableShares}/100</span>
+                  </div>
+                  <div className="ml-auto">
+                    <MiniSparkline data={card.sparkline} positive={card.change24h >= 0} />
+                  </div>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Desktop: Big visual card grid */}
+        <div className="hidden sm:grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          {trending.slice(0, 8).map((card) => (
+            <button key={card.id} onClick={() => navigate(`/card/${card.id}`)} className="bg-white border border-[#e8e8ec] rounded overflow-hidden text-left cursor-pointer hover:border-[#d4d4d8] hover:shadow-md transition-all group">
+              {/* Image */}
+              <div className="relative">
+                <div className="aspect-[4/3] bg-[#f2f2f7] overflow-hidden">
+                  <img src={card.image} alt={card.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                </div>
+                <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm text-white px-1.5 py-0.5 rounded text-[0.5625rem] font-[JetBrains_Mono,monospace]">
+                  {card.grade}
+                </div>
+                <div className={`absolute top-2 right-2 px-1.5 py-0.5 rounded text-[0.5rem] backdrop-blur-sm ${card.category === "Sports" ? "bg-blue-500/80 text-white" : "bg-yellow-500/80 text-white"}`}>
+                  {card.category}
+                </div>
+                {card.verified && (
+                  <div className="absolute bottom-2 left-2 bg-[#34c759]/90 backdrop-blur-sm text-white px-1.5 py-0.5 rounded text-[0.4375rem] flex items-center gap-0.5">
+                    <CheckCircle size={7} /> Verified
+                  </div>
+                )}
+                <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-sm text-white px-2 py-1 rounded">
+                  <span className="text-[0.8125rem] font-[JetBrains_Mono,monospace] tabular-nums">{formatCurrency(card.price)}</span>
+                  <span className="text-[0.4375rem] text-white/60 ml-0.5">/share</span>
+                </div>
+              </div>
+              {/* Info */}
+              <div className="p-3">
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[0.6875rem] text-[#1c1c1e] font-[JetBrains_Mono,monospace]">{card.ticker}</span>
+                    <span className="text-[0.4375rem] text-[#aeaeb2] bg-[#f2f2f7] px-1 py-px rounded font-[JetBrains_Mono,monospace]">{card.year}</span>
+                  </div>
+                  <span className={`text-[0.625rem] font-[JetBrains_Mono,monospace] tabular-nums flex items-center gap-0.5 ${card.change24h > 0 ? "text-[#34c759]" : card.change24h < 0 ? "text-[#ff3b30]" : "text-[#aeaeb2]"}`}>
+                    {card.change24h > 0 ? <TrendingUp size={8} /> : card.change24h < 0 ? <TrendingDown size={8} /> : null}
+                    {card.change24h > 0 ? "+" : ""}{card.change24h.toFixed(2)}%
+                  </span>
+                </div>
+                <p className="text-[0.5625rem] text-[#3a3a3c] leading-snug truncate">{card.name}</p>
+                <p className="text-[0.4375rem] text-[#aeaeb2] truncate mt-0.5">{card.player} · {card.set}</p>
+                {/* Stats row */}
+                <div className="flex items-center gap-2.5 mt-2 pt-2 border-t border-[#f5f5f7]">
+                  <div>
+                    <span className="text-[0.375rem] text-[#c8c8cc] uppercase block">Vol</span>
+                    <span className="text-[0.5625rem] text-[#636366] font-[JetBrains_Mono,monospace] tabular-nums">{formatCompact(card.volume24h)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[0.375rem] text-[#c8c8cc] uppercase block">Avail</span>
+                    <span className="text-[0.5625rem] text-[#636366] font-[JetBrains_Mono,monospace] tabular-nums">{card.availableShares}/100</span>
+                  </div>
+                  <div className="ml-auto">
+                    <MiniSparkline data={card.sparkline} positive={card.change24h >= 0} />
+                  </div>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* View all link */}
+        <div className="text-center mt-5">
+          <button onClick={() => navigate("/markets")} className="text-[0.6875rem] text-[#636366] hover:text-[#1c1c1e] flex items-center gap-1 cursor-pointer transition-colors mx-auto border border-[#e8e8ec] rounded px-4 py-2 hover:bg-white">
+            View all {CARDS.length} listings <ArrowRight size={12} />
+          </button>
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-6">
-        <div className="bg-[#0f172a] rounded px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-3">
+      {/* CTA */}
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pb-6">
+        <div className="bg-[#0f172a] rounded px-5 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-white text-[0.9375rem]">Start trading fractional assets</h3>
-            <p className="text-[#636366] text-[0.75rem] mt-0.5">Free account. No minimum deposit. Instant access to all markets.</p>
+            <h3 className="text-white text-[1rem] sm:text-[0.9375rem]">Own fractions, redeem the real thing</h3>
+            <p className="text-[#636366] text-[0.75rem] sm:text-[0.6875rem] mt-0.5">Start trading fractional shares of authenticated collectibles. Collect 100/100 shares to redeem the physical item.</p>
           </div>
-          <div className="flex gap-2">
-            <button onClick={() => navigate("/auth")} className="bg-white text-[#0f172a] px-4 py-1.5 rounded text-[0.75rem] hover:bg-[#f2f2f7] active:bg-[#e8e8ec] cursor-pointer transition-colors">
-              Get Started
-            </button>
-            <button onClick={() => navigate("/explore")} className="border border-white/20 text-white/80 px-4 py-1.5 rounded text-[0.75rem] hover:bg-white/10 hover:text-white cursor-pointer transition-colors">
-              View Markets
-            </button>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <button onClick={() => navigate("/auth")} className="flex-1 sm:flex-initial bg-white text-[#0f172a] px-4 py-2.5 sm:py-1.5 rounded text-[0.75rem] sm:text-[0.6875rem] hover:bg-[#f2f2f7] cursor-pointer transition-colors">Get Started</button>
+            <button onClick={() => navigate("/markets")} className="flex-1 sm:flex-initial border border-white/20 text-white/80 px-4 py-2.5 sm:py-1.5 rounded text-[0.75rem] sm:text-[0.6875rem] hover:bg-white/10 hover:text-white cursor-pointer transition-colors">View Markets</button>
           </div>
         </div>
       </section>
     </div>
   );
-}
-
-function formatNumber(n: number) {
-  return n.toLocaleString();
 }

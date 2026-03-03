@@ -1,23 +1,23 @@
 import { createContext, useContext, useState, ReactNode } from "react";
 
-export type ViewMode = "wireframe" | "ui" | "prototype";
+export type ViewMode = "ui" | "prototype";
 
 interface ViewModeContextType {
   mode: ViewMode;
   setMode: (mode: ViewMode) => void;
-  isWireframe: boolean;
+  isPrototype: boolean;
 }
 
 const ViewModeContext = createContext<ViewModeContextType>({
-  mode: "wireframe",
+  mode: "ui",
   setMode: () => {},
-  isWireframe: true,
+  isPrototype: false,
 });
 
 export function ViewModeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ViewMode>("ui");
   return (
-    <ViewModeContext.Provider value={{ mode, setMode, isWireframe: mode === "wireframe" }}>
+    <ViewModeContext.Provider value={{ mode, setMode, isPrototype: mode === "prototype" }}>
       {children}
     </ViewModeContext.Provider>
   );
